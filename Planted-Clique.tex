@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=26mm,right=26mm,top=22mm,bottom=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{ink}{HTML}{18394C}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={A low-degree threshold for the fixed-size planted clique}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\LD}{\Lambda_{\le D}}
+\newcommand{\secname}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par\smallskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\pagestyle{myheadings}
+\markboth{Planted clique and low-degree polynomials}{Planted clique and low-degree polynomials}
+\begin{document}
+\thispagestyle{plain}
+{\small\scshape Random graphs \hfill Research note, 28 November 2026}\par
+\vspace{3mm}
+{\huge\bfseries\color{ink} A low-degree threshold for the\\fixed-size planted clique\par}
+\vspace{2mm}
+\textbf{Abstract.} For a clique planted on $k=\lfloor n^{1/2-\varepsilon}\rfloor$ vertices, we evaluate the transition of the projected likelihood ratio at polynomial degree $D=\lfloor c(\log_2 n)^2\rfloor$. Its squared null norm tends to one for $c\le c_\varepsilon$, including the endpoint, and grows as $2^{\Omega((\log n)^2)}$ or faster for $c>c_\varepsilon$. A count of labelled graphs gives $c_\varepsilon\approx3.03751\,\varepsilon^2$ and identifies two further degree corrections of orders $L\log_2 L$ and $L$, where $L=\log_2 n$. The conjecture about randomized polynomial-time detection remains open.
+
+\secname{1. The testing problem}
+Fix $0<\varepsilon<1/2$. On the simple undirected graphs with vertex set $[n]$, let $Q=G(n,1/2)$ have independent fair edges. To sample $P$, first draw a graph with law $Q$, choose a uniform $k$-element subset $S$ independently, and set every edge within $S$ to one. All remaining edges keep their original values. In particular, $|S|=k$ deterministically. For a possibly randomized decision rule $\psi_n$, with output one indicating a planted clique, strong detection means
+\[
+ Q(\psi_n=1)+P(\psi_n=0)\longrightarrow0.
+\]
+The conjecture asks whether strong detection is impossible for every randomized polynomial-time algorithm at each such $\varepsilon$. The algorithm may read the entire graph.
+
+An explicit test shows why the time bound matters. Set $L=\log_2 n$ and $s=\lceil(2+\gamma)L\rceil$ for any fixed $\gamma>0$. Accept the planted alternative if some $s$ vertices form a clique. Under $P$ the test succeeds with certainty once $k\ge s$. Under $Q$, a union bound gives
+\[
+ Q(\exists\text{ an }s\text{-clique})\le {n\choose s}2^{-\binom{s}{2}}
+ \le 2^{sL-s(s-1)/2}=2^{-\Omega_\gamma(L^2)} .
+\]
+Scanning the $s$-subsets takes at most $\binom ns O(s^2)=2^{O_\gamma(L^2)}$ time. This is a quasi-polynomial upper bound for a consistent test. At the different scale $k=\lambda\sqrt n$ with fixed $\lambda>0$, Kunisky and Mao give polynomial-time algorithms for specified ranges of $\lambda$ \cite{km}.
+
+\newpage
+\secname{2. An exact count under the null distribution}
+For each unordered pair $e$, write $X_e=2A_e-1$. Under $Q$ the $X_e$ are independent uniform signs. The characters $\chi_F=\prod_{e\in F}X_e$, indexed by edge sets $F$, form an orthonormal basis in $L^2(Q)$. Their degree is $|F|$. Put $\Lambda=dP/dQ$, let $\LD$ be its orthogonal projection onto the span of the characters of degree at most $D$, and take all norms below in $L^2(Q)$.
+
+Let $t$ be the number of vertices incident to $F$. Conditional on $S$, an edge in $F$ outside the planted clique has mean zero and is independent of the other edges. When all $t$ vertices lie in $S$, every factor equals one. Thus for $F\ne\varnothing$,
+\[
+ \langle\Lambda,\chi_F\rangle_Q=\E_P\chi_F
+ =\frac{(k)_t}{(n)_t},\qquad
+ (a)_t=a(a-1)\dotsm(a-t+1),
+\]
+with numerator zero for $t>k$. The empty character has coefficient one. This is the fixed-size Fourier calculation of Mao \cite[Sec.~6.4.2]{mao}; we keep the edge budget in the graph count to identify its leading constant.
+
+Define $G(t,D)$ to be the number of simple labelled graphs on $[t]$ having no isolated vertices and at most $D$ edges. The absence of isolated vertices makes the set of $t$ labels exactly the support of the corresponding character. Parseval's identity gives
+\begin{equation}
+ \|\LD\|_2^2-1
+ =\sum_{t=2}^{\min\{2D,k,n\}}{n\choose t}
+       \left(\frac{(k)_t}{(n)_t}\right)^2 G(t,D).
+ \label{eq:exact}
+\end{equation}
+This formula counts labelled graphs directly; no automorphism factors are needed. The factor $2D$ is valid because each of the selected edges has two endpoints.
+
+For any $Q$-centered polynomial $f$ of degree at most $D$, the mean shift is $\langle f,\LD-1\rangle_Q$. Consequently
+\[
+ \sup_{\substack{\deg f\le D,\,\E_Qf=0\\\E_Q f^2=1}}
+ |\E_Pf-\E_Qf|=\|\LD-1\|_2
+ =\sqrt{\|\LD\|_2^2-1}.
+\]
+Equality follows by taking $f$ proportional to the projection minus its constant term whenever it is nonzero. The quantity controls the best mean shift measured in null standard deviations. At the end we discuss what is needed to convert a mean shift into a successful decision rule.
+
+\newpage
+\secname{3. The threshold and its bounded side}
+Write $h(p)=-p\log_2p-(1-p)\log_2(1-p)$ with $0\log_20=0$, and define
+\[
+ H=\max_{0<p\le1/2}\frac{h(p)}{\sqrt p},
+ \qquad c_\varepsilon=\frac{8\varepsilon^2}{H^2}.
+\]
+The maximand extends continuously by zero at $p=0$. Its derivative on $(0,1/2)$ has the sign of
+$J(p)=(1+p)\ln(1-p)-p\ln p$.
+Here $J(0+)=0$, $J(1/2)=-\ln2$, and
+$J'(p)=\ln((1-p)/p)-2/(1-p)$ decreases strictly from $+\infty$ to a negative value. Thus $J$ crosses zero exactly once in $(0,1/2)$, giving $p_*=0.24148514\ldots$, $H=1.62287921\ldots$ and $c_\varepsilon=3.03750914\ldots\,\varepsilon^2$.
+
+\begin{theorem}
+For $D=\lfloor cL^2\rfloor$, with $c>0$ fixed, the following hold:
+\[
+ \begin{aligned}
+ 0<c\le c_\varepsilon &: \quad \|\LD\|_2^2=1+O(n^{-\varepsilon}),\\
+ c>c_\varepsilon &: \quad \|\LD\|_2^2-1\ge 2^{\Omega_{c,\varepsilon}(L^2)}.
+ \end{aligned}
+\]
+\end{theorem}
+\begin{proof}[Proof of the bounded side]
+Let $B=\binom t2$. Dropping the restriction on isolated vertices, we have
+\begin{equation}
+ G(t,D)\le\sum_{j=0}^{\min(B,D)}\binom Bj\le 2^{H\sqrt{BD}}.
+ \label{eq:entropy}
+\end{equation}
+Indeed, for $0<D<B/2$, put $u=D/B$. In the binomial expansion of $1=(u+1-u)^B$, every term with $j\le D$ has factor $u^j(1-u)^{B-j}\ge u^D(1-u)^{B-D}$. Thus the sum is at most $2^{Bh(u)}\le 2^{H\sqrt{BD}}$. For $D\ge B/2$, use $2^B$ and $H\ge h(1/2)/\sqrt{1/2}=\sqrt2$. For $D=0$ the estimate also holds.
+
+The remaining prefactor in \eqref{eq:exact} is at most $n^t(k/n)^{2t}/t!\le n^{-2\varepsilon t}/t!$, since $(k)_t/(n)_t\le(k/n)^t$. If $c\le c_\varepsilon$, then $H\sqrt{D/2}\le2\varepsilon L$. Each summand is at most
+\[
+ \frac{2^{-2\varepsilon L(t-\sqrt{t(t-1)})}}{t!}
+ \le \frac{n^{-\varepsilon}}{t!},
+\]
+using $t-\sqrt{t(t-1)}=t/(t+\sqrt{t(t-1)})\ge1/2$. Summing over $t$ proves the first bound, including $c=c_\varepsilon$.
+\end{proof}
+
+\newpage
+\secname{4. A family of characters above the threshold}
+\begin{proof}[Proof of the divergent side]
+Fix $c>c_\varepsilon$ and take $p=p_*$. Choose
+\[
+ t=\left\lfloor\sqrt{2c/p}\,L\right\rfloor,\qquad
+ B=\binom t2,\qquad j=\lfloor pB\rfloor .
+\]
+Then $j\le D$ and $t\le k$ for large $n$. A uniformly random $j$-edge graph on $[t]$ has an isolated vertex with probability at most
+\[
+ t\,\frac{\binom{B-(t-1)}j}{\binom Bj}
+ \le t\left(1-\frac{t-1}{B}\right)^j=o(1).
+\]
+This follows by exposing the $j$ edges without replacement, since $j$ is of order $t^2$. Consequently $G(t,D)\ge(1-o(1))\binom Bj$. Stirling's formula gives
+$\log_2\binom Bj=B h(p)+O(\log B)$.
+For $t=O(L)$, the falling-factorial terms satisfy $(k)_t=k^t(1+o(1))$ and $(n)_t=n^t(1+o(1))$, since $t^2/k\to0$. The integer part in $k$ changes $t\log_2 k$ by $o(1)$. Thus
+\[
+ \log_2\left[{n\choose t}
+    \left(\frac{(k)_t}{(n)_t}\right)^2\right]
+ =-2\varepsilon tL-\log_2(t!)+o(1).
+\]
+Keeping only this nonnegative term in \eqref{eq:exact} yields
+\[
+ \log_2(\|\LD\|_2^2-1)\ge
+ \left[\frac{c}{p}h(p)-2\varepsilon\sqrt{2c/p}\right]L^2
+ -O_{c,\varepsilon}(L\log L).
+\]
+The bracket is strictly positive exactly when $c>8\varepsilon^2p/h(p)^2=c_\varepsilon$. This proves the second claim.
+\end{proof}
+
+\textbf{What remains open.} A polynomial statistic and its threshold indicator can have different degrees when expanded on the Boolean cube. The bounded side controls the centered polynomial as a statistic. It also rules out strong detection by a decision function whose \emph{indicator itself} has degree at most $D$, as its null variance is at most $1/4$. It supplies no general lower bound on the running time of an arbitrary threshold rule or randomized algorithm. On the divergent side, a large normalized mean shift alone supplies no bound on the alternative tails. Generic evaluation at a growing degree can also exceed polynomial time. These distinctions leave the original detection conjecture open.
+
+\newpage
+\secname{5. The first correction to the critical degree}
+Formula \eqref{eq:exact} counts vertex supports as sets. The factor $1/t!$ from this choice is negligible on the $L^2$ scale and affects the transition on the $L\log L$ scale.
+
+\begin{theorem}
+Suppose the integer degree satisfies
+\[
+ D=c_\varepsilon L^2+bL\log_2 L+o(L\log L),
+ \qquad b_* =c_\varepsilon/\varepsilon .
+\]
+If $b<b_*$, then $\|\LD\|_2^2\to1$. If $b>b_*$, then $\|\LD\|_2^2-1\ge 2^{\Omega_{b,\varepsilon}(L\log L)}$.
+\end{theorem}
+\begin{proof}
+Set $A=H\sqrt{D/2}-2\varepsilon L$. The definition of $c_\varepsilon$ and expansion of the square root give
+\[
+ A=(\varepsilon b/c_\varepsilon)\log_2 L+o(\log L).
+\]
+Let $T_t$ denote the summand in \eqref{eq:exact}. For $2\le t\le2\varepsilon L$, a direct count of all edge patterns gives
+$T_t\le2^{t^2/2-2\varepsilon Lt}/t!\le2^{-\varepsilon Lt}/t!$.
+The sum over these $t$ vanishes. For $t>2\varepsilon L$ use \eqref{eq:entropy} and $t!\ge(t/e)^t$:
+\[
+ T_t\le 2^{At}/t!\le
+ 2^{t[A-\log_2 L+\log_2(e/(2\varepsilon))]} .
+\]
+If $b<b_*$, the coefficient of $t$ on the right is at most $-\kappa\log_2 L$ for some $\kappa>0$ and all large $n$. The resulting geometric series tends to zero.
+
+For $b>b_*$ keep the support $t=\lfloor\sqrt{2D/p_*}\rfloor$ and $j=\lfloor p_*\binom t2\rfloor$ as in Section 4. We still have $j\le D$, $t=\Theta(L)$ and the same fraction $1-o(1)$ of graphs without isolated vertices. Since $t=\sqrt{2D/p_*}+O(1)$,
+\[
+ \binom t2h(p_*)= tH\sqrt{D/2}+O(t),
+ \qquad \log_2(t!)=t\log_2 L+O(t).
+\]
+The single-term estimate becomes
+\[
+ \log_2 T_t\ge
+ t\big[(\varepsilon b/c_\varepsilon-1)\log_2 L+o(\log L)\big].
+\]
+This proves the claimed growth. At $b=b_*$, the next term in the degree determines a finer transition.
+\end{proof}
+
+\newpage
+\secname{6. The transition on the $L$ scale}
+Assume the $L^2$ and $L\log_2 L$ coefficients have their critical values.
+The difference between $\binom t2$ and $t^2/2$ now affects the answer. Put
+\[
+ \gamma=\sqrt{2c_\varepsilon/p_*}=4\varepsilon/h(p_*),\qquad
+ d_*=\frac{c_\varepsilon}{\varepsilon}
+       \left(\log_2\gamma-\log_2 e+\frac{\varepsilon}{\gamma}\right).
+\]
+
+\begin{theorem}
+Suppose the integer degree satisfies
+\[
+ D=c_\varepsilon L^2+(c_\varepsilon/\varepsilon)L\log_2 L+dL+o(L).
+\]
+If $d<d_*$, then $\|\LD\|_2^2\to 1$. If $d>d_*$, then
+$\|\LD\|_2^2-1\ge 2^{\Omega_{d,\varepsilon}(L)}$.
+\end{theorem}
+\begin{proof}
+Write $B_t=t(t-1)/2$ and $X=H\sqrt{D/2}$. The square-root expansion gives
+\begin{equation}
+ X=2\varepsilon L+\log_2 L+a+o(1),\qquad a=\varepsilon d/c_\varepsilon .
+ \label{eq:third-x}
+\end{equation}
+Define the normalized entropy envelope on all positive arguments by
+\[
+ W(u)=\begin{cases}
+ h(u)/\sqrt u,& 0<u\le1/2,\\
+ 1/\sqrt u,&u>1/2.
+ \end{cases}
+\]
+It is continuous and tends to zero at both ends of its domain. The derivative calculation in Section 3 gives a unique maximum $H$ at $p_*$ on $(0,1/2]$. The extension strictly decreases beyond $1/2$, so the same maximum is unique on $(0,\infty)$. The binomial bound in \eqref{eq:entropy} gives the more precise inequality
+\begin{equation}
+ \log_2 T_t\le -2\varepsilon Lt-\log_2(t!)
+                  +W(D/B_t)\sqrt{D B_t},
+ \label{eq:tails}
+\end{equation}
+interpreting $\log_2 0=-\infty$.
+
+Fix $0<r<\gamma/2$. For all sufficiently large $n$ there is a constant $\kappa_r>0$ with $W(D/B_t)\le H-\kappa_r$ both for $t/L\le\gamma-r$ and for $t/L\ge\gamma+r$. Otherwise a sequence in these tails would have $W(D/B_t)\to H$. Continuity, uniqueness and the two endpoint limits would imply $D/B_t\to p_*$ and thus $t/L\to\gamma$, a contradiction. Substituting the gap into \eqref{eq:tails} gives $T_t\le 2^{-\alpha_r Lt}/t!$ for some $\alpha_r>0$, since $X-2\varepsilon L=O(\log L)$ and $\sqrt{D/2}=\Theta(L)$. The combined contribution of the lower and upper tails tends to zero.
+
+\newpage
+For the central range put $\theta=t/L\in(\gamma-r,\gamma+r)$. By
+$\sqrt{t(t-1)}=t-1/2+O(1/t)$ and Stirling's formula, \eqref{eq:tails} and $W\le H$ give uniformly there
+\begin{align}
+ \log_2 T_t
+ &\le -2\varepsilon Lt+X(t-1/2+O(1/t))
+           -t\log_2t+t\log_2e+O(\log L),\nonumber\\
+ L^{-1}\log_2 T_t
+ &\le \theta(a-\log_2\theta+\log_2 e)-\varepsilon+o(1).
+ \label{eq:third-local}
+\end{align}
+The term $-\varepsilon$ comes from $-X/(2L)$. At $\theta=\gamma$ the displayed upper limit is negative precisely when $d<d_*$. In that case choose $r$ small enough to keep it uniformly negative throughout the central interval. Its $O(L)$ terms then have vanishing total, which proves the first assertion.
+
+For the lower bound choose the nearest integer $t$ to the positive root of $t(t-1)/2=D/p_*$ and retain graphs with exactly $j=D$ edges:
+\[
+ t=\operatorname{round}\!\left(\frac{1+\sqrt{1+8D/p_*}}{2}\right),
+ \qquad p_t=D/B_t .
+\]
+Either choice at a tie works. We have $t/L\to\gamma$ and $p_t=p_*+O(1/L)$, so $0<p_t<1/2$ for large $n$. In a neighbourhood of $p_*$, $W$ is twice continuously differentiable and $W'(p_*)=0$. Thus $H-W(p_t)=O(L^{-2})$. Multiplying by $\sqrt{DB_t}=O(L^2)$ yields
+\[
+ B_t h(p_t)=X\sqrt{t(t-1)}+O(1).
+\]
+Rounding the number of vertices therefore costs only a bounded amount in this entropy approximation. Using exactly $D$ edges avoids wasting a number of edges of order $L$.
+
+The isolated-vertex estimate in Section 4 still applies because $p_t\to p_*>0$. Stirling's bounds for $\binom{B_t}{D}$ cost $O(\log L)$ in its base-two logarithm. Since $t=\Theta(L)$, the falling-factorial estimate of Section 4 applies as well. Keeping this term alone in \eqref{eq:exact} gives
+\[
+ \liminf_{n\to\infty} L^{-1}\log_2(\|\LD\|_2^2-1)
+ \ge \gamma(a-\log_2\gamma+\log_2e)-\varepsilon .
+\]
+This quantity is positive for $d>d_*$. At $d=d_*$ it vanishes, and the $o(L)$ displacement in $D$ has not been specified. We leave this finer boundary undetermined.
+\end{proof}
+
+\begin{thebibliography}{9}\small
+\bibitem{mao} C. Mao. \emph{Hypothesis Testing}, Georgia Tech MATH 6263 lecture notes, 2022, Sec.~6.4.2. \href{https://cmao35.math.gatech.edu/pdf/testing.pdf}{Author's notes}.
+\bibitem{km} D. Kunisky and S. Mao. \emph{Improved polynomial-time algorithms for detecting and recovering planted $\Theta(\sqrt n)$-cliques}, 2026. \href{https://arxiv.org/abs/2609.24780}{arXiv:2609.24780}.
+\end{thebibliography}
+\end{document}
